@@ -66,6 +66,38 @@ pure helper functions live in `R/` (sourced via `source(here("R", "<file>.R"))`)
 unit tests in `tests/testthat/` (run with `make test`), and small golden reference
 datasets used as test oracles in `tests/fixtures/`.
 
+### Project context: `context/` and `asset/`
+
+Two more root-level symlinks hold reading material for the agent and coauthors. They
+are not code, not data, and not part of the replication package:
+
+- `context/`: baseline economic theory and general economics background (models,
+  identification arguments, standard results, notation) shared across projects. Use it
+  as the foundation to reason from.
+- `asset/`: project-specific knowledge: research question, institutional background,
+  data quirks and codebooks, design decisions, coauthor preferences, manuscript style
+  (e.g. Overleaf class, font, text width), and other things to know when working on
+  this project.
+
+How to use them:
+
+- At the start of a non-trivial research task (new analysis, design question, writing,
+  interpreting results), read `asset/README.md` if it exists, then only the files
+  relevant to the task. Consult `context/` (starting from `context/README.md` if it
+  exists) when the task relies on theory or general background. Do not bulk-read either
+  folder.
+- For project facts, `asset/` overrides `context/` and general knowledge. Neither
+  overrides the user's current request or the data-boundary and research-integrity
+  rules in this file; if a note conflicts with them or with the code, point out the
+  conflict and ask.
+- Say which note you relied on (file path) when it shapes a design or modeling choice.
+- Research scripts must not read from or write to `context/` or `asset/`; anything a
+  script needs belongs in `data/` or `code/` so the pipeline stays reproducible.
+- Treat both folders as read-only. Propose additions (e.g. a decision worth recording
+  in `asset/`) and write them only when the user asks.
+- If a folder is missing or the symlink is broken, continue and mention it once; do not
+  create it.
+
 ## Pipeline changes
 
 Apply this section when adding or modifying a research script, task, dependency, or

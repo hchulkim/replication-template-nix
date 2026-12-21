@@ -32,6 +32,18 @@ before proceeding.
 - Carry requested implementation through targeted validation. Fix failures caused by
   the change and rerun the affected checks without stopping for approval at each step.
 
+## Skills and subagents
+
+- Project skills live in `.claude/skills/` (index: `.claude/skills/README.md`). Skills
+  vendored from awesome-econ-ai-stuff are the preferred workflow for their topic, ahead
+  of built-in or ad hoc approaches; this file and `.claude/rules/` still govern
+  repository conventions and research-integrity safeguards.
+- Project subagents live in `.claude/agents/`: `replication-auditor` (read-only
+  reproducibility audit after pipeline changes) and `referee` (critique of
+  identification, specification, and interpretation). Use them when a change or result
+  warrants an independent check; report their findings rather than acting on them
+  silently.
+
 ## Local execution and dependencies
 
 For projects under `/home/himakun/`, `/home/hchulkim/`, `/Users/hchulkim/`, or
@@ -73,6 +85,8 @@ Each task uses one name (`<task>`, chosen by the user) across all trees:
   `source(here("R", "<file>.R"))`. Not tied to one task.
 - `tests/testthat/`: unit tests for `R/` helpers, run with `make test`.
 - `tests/fixtures/`: small golden reference datasets used as test oracles.
+- `context/` and `asset/`: symlinked reading material (baseline economics and
+  project-specific notes); see below. Not read or written by research scripts.
 - Where `code/pipeline.mk` exists, it includes every task `.mk` and the root `Makefile`
   includes it. Until then, steps are registered directly in the root `Makefile`.
 
@@ -85,6 +99,38 @@ resolve either way. Do not replace symlinks or move data into the code repositor
 A script writes only to its own task's `data/build/<task>/` or `output/<task>/`
 directories. Read another task's results only from its `data/build/<task>/` outputs
 and register that file as a Make dependency.
+
+### Project context: `context/` and `asset/`
+
+Two more root-level symlinks hold reading material for the agent and coauthors. They
+are not code, not data, and not part of the replication package:
+
+- `context/`: baseline economic theory and general economics background (models,
+  identification arguments, standard results, notation) shared across projects. Use it
+  as the foundation to reason from.
+- `asset/`: project-specific knowledge: research question, institutional background,
+  data quirks and codebooks, design decisions, coauthor preferences, manuscript style
+  (e.g. Overleaf class, font, text width), and other things to know when working on
+  this project.
+
+How to use them:
+
+- At the start of a non-trivial research task (new analysis, design question, writing,
+  interpreting results), read `asset/README.md` if it exists, then only the files
+  relevant to the task. Consult `context/` (starting from `context/README.md` if it
+  exists) when the task relies on theory or general background. Do not bulk-read either
+  folder.
+- For project facts, `asset/` overrides `context/` and general knowledge. Neither
+  overrides the user's current request or the data-boundary and research-integrity
+  rules in this file; if a note conflicts with them or with the code, point out the
+  conflict and ask.
+- Say which note you relied on (file path) when it shapes a design or modeling choice.
+- Research scripts must not read from or write to `context/` or `asset/`; anything a
+  script needs belongs in `data/` or `code/` so the pipeline stays reproducible.
+- Treat both folders as read-only. Propose additions (e.g. a decision worth recording
+  in `asset/`) and write them only when the user asks.
+- If a folder is missing or the symlink is broken, continue and mention it once; do not
+  create it.
 
 ## Pipeline changes
 

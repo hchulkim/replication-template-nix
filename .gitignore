@@ -5,6 +5,10 @@
 # output folder
 **/output
 
+# reading-material symlinks (baseline econ context, project-specific assets)
+/context
+/asset
+
 # claude/codex config
 **/.claude/
 CLAUDE.md

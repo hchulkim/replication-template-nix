@@ -49,9 +49,15 @@ After cloning the repo, create symlinks to your Dropbox folders:
 # Link Dropbox data and output into the project
 ln -s ~/Dropbox/Projects/PROJECT_NAME/data data
 ln -s ~/Dropbox/Projects/PROJECT_NAME/output output
+
+# Link reading material for coauthors and AI agents
+ln -s ~/Dropbox/econ-context context                      # baseline econ theory, shared across projects
+ln -s ~/Dropbox/Projects/PROJECT_NAME/asset asset        # project-specific notes
 ```
 
 This lets your code reference `data/` and `output/` as if they were local folders, while the actual files live on Dropbox.
+
+`context/` holds baseline economic theory and general economics background that applies across projects. `asset/` holds project-specific knowledge: research question, institutional background, data quirks, design decisions, and manuscript style (Overleaf class, font, text width). Give each a short `README.md` index so agents can find the right file without reading everything. Research scripts never read from or write to these folders; they are reading material, not pipeline inputs. Adjust the source paths above to wherever you keep these folders.
 
 ## 1. Project structure
 
@@ -84,6 +90,8 @@ project-name/
 ├── Dockerfile                    # Containerized replication
 ├── Makefile                      # Build automation
 ├── .here                         # Project root marker
+├── context -> (symlink)          # Baseline econ theory/background (gitignored)
+├── asset   -> (symlink)          # Project-specific notes (gitignored)
 ├── .gitignore
 └── README.md
 ```
