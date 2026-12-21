@@ -18,7 +18,7 @@ all: $(outputdir)01_example/tables/example_output.csv
 $(outputdir)01_example/tables/example_output.csv: $(analysdir)01_example/lorem.R
 	Rscript $(analysdir)01_example/lorem.R
 
-## Unit tests for shared helpers in R/
+## Unit tests for helper functions in code/
 test:
 	Rscript -e 'testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
 

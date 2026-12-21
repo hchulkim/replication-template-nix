@@ -11,8 +11,8 @@
 # load packages
 pacman::p_load(here, data.table)
 
-# load shared helpers
-source(here("R", "clean.R"))
+# load task helpers
+source(here("code", "build", "01_example", "00-functions.R"))
 
 # read raw data (example: iris)
 dt <- as.data.table(iris)

@@ -61,10 +61,14 @@ For projects under `/home/himakun/`, `/home/hchulkim/`, `/Users/hchulkim/`, or
 The expected layout is a repository with `.here` at its root, task-level `.mk` files and
 scripts under `code/build/` or `code/analysis/` (included from `code/pipeline.mk` where
 it exists, otherwise registered in the root `Makefile`), and `data/raw/`, `data/build/`,
-and `output/` under the root as directories or symlinks to a shared data root. Shared
-pure helper functions live in `R/` (sourced via `source(here("R", "<file>.R"))`), their
-unit tests in `tests/testthat/` (run with `make test`), and small golden reference
-datasets used as test oracles in `tests/fixtures/`.
+and `output/` under the root as directories or symlinks to a shared data root. Pure
+helper functions live in each task's `code/<build|analysis>/<task>/00-functions.R`
+(sourced via `source(here("code", "build", "<task>", "00-functions.R"))`; another task
+that sources it lists it as a Make dependency), their unit tests in `tests/testthat/`
+(run with `make test`), and small golden reference
+datasets used as test oracles in `tests/fixtures/`. `docs/` is a symlink to
+documentation and reference notes on Dropbox; it is not tracked in git and should not be
+recreated as a directory in the repository.
 
 ### Project context: `context/` and `asset/`
 
@@ -144,7 +148,7 @@ accurate; update the modified date only when repository convention requires it.
   `<-`, `snake_case`, `TRUE`/`FALSE`, spaces around operators and after commas, and
   roughly 100-character lines when clarity permits.
 - Prefer named vectors/lists or small functions over copied specifications.
-- Put reusable helpers in `R/` as pure, modular functions: pass inputs as arguments, return
+- Put reusable helpers in the task's `00-functions.R` as pure, modular functions: pass inputs as arguments, return
   results, and do not modify global options (`options()`), the working directory
   (`setwd()`), or other global state.
 - Do not use `do.call()`. For row binding, prefer direct `rbind()` calls for a few

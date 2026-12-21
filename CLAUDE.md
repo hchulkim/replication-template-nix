@@ -75,18 +75,25 @@ For projects under `/home/himakun/`, `/home/hchulkim/`, `/Users/hchulkim/`, or
 
 Each task uses one name (`<task>`, chosen by the user) across all trees:
 
-- `code/build/<task>/`: build scripts, `00-config.R`, and the task `task.mk`.
-- `code/analysis/<task>/`: analysis scripts and the task `task.mk`.
+- `code/build/<task>/`: build scripts, optional `00-config.R` and `00-functions.R`, and
+  the task `task.mk`.
+- `code/analysis/<task>/`: analysis scripts, optional `00-functions.R`, and the task
+  `task.mk`.
 - `data/raw/`: source data; read-only.
 - `data/build/<task>/`: cleaned or intermediate data written by `code/build/<task>/`.
 - `output/<task>/tables/` and `output/<task>/figures/`: results written by
   `code/analysis/<task>/` (tables in `tables/`, figures in `figures/`).
-- `R/`: shared pure helper functions, sourced by task scripts with
-  `source(here("R", "<file>.R"))`. Not tied to one task.
-- `tests/testthat/`: unit tests for `R/` helpers, run with `make test`.
+- `code/<build|analysis>/<task>/00-functions.R`: pure helper functions for that task,
+  sourced with `source(here("code", "build", "<task>", "00-functions.R"))`. Another
+  task may source it too; register the file as that task's Make dependency instead of
+  copying the functions. There is no separate top-level helper folder.
+- `tests/testthat/`: unit tests for helper functions under `code/`, run with
+  `make test`.
 - `tests/fixtures/`: small golden reference datasets used as test oracles.
 - `context/` and `asset/`: symlinked reading material (baseline economics and
   project-specific notes); see below. Not read or written by research scripts.
+- `docs/`: symlink to documentation and reference notes on Dropbox; not tracked in
+  git. Do not recreate it as a directory in the repository.
 - Where `code/pipeline.mk` exists, it includes every task `.mk` and the root `Makefile`
   includes it. Until then, steps are registered directly in the root `Makefile`.
 

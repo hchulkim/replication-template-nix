@@ -2,7 +2,7 @@
 # Initial date:
 # Modified date:
 # Maintainer: Hyoungchul Kim
-# Task: Unit tests for R/clean.R (placeholder examples)
+# Task: Unit tests for code/build/01_example/00-functions.R (placeholder examples)
 # Input: tests/fixtures/iris_raw_head.csv, tests/fixtures/iris_clean_head.csv
 # Output: none (test results only)
 # Note: fixtures are oracles. Fix the code, not the fixture, when a test fails.
@@ -10,7 +10,7 @@
 
 pacman::p_load(here, data.table, testthat)
 
-source(here("R", "clean.R"))
+source(here("code", "build", "01_example", "00-functions.R"))
 
 fixture_dir <- here("tests", "fixtures")
 

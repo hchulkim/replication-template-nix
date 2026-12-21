@@ -25,7 +25,9 @@ ask for it if not given. Match the naming style already in the repo (e.g. `01_ex
      depends on its script and every input file (including other tasks' outputs).
      Run commands as `Rscript <script>`; the Makefile is invoked from inside
      `nix-shell`.
-   - For build tasks, `code/build/<task>/00-config.R` only if shared settings are needed.
+   - `00-config.R` (build tasks) only if shared settings are needed, and `00-functions.R`
+     only if the task needs reusable helper functions (pure functions; unit tests go in
+     `tests/testthat/`).
 4. Register the task: include its `task.mk` from `code/pipeline.mk` where it exists,
    otherwise add the targets to the root `Makefile` and add final outputs to `all`.
    Do not reorder or rename existing targets.

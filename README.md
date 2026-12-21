@@ -53,6 +53,7 @@ ln -s ~/Dropbox/Projects/PROJECT_NAME/output output
 # Link reading material for coauthors and AI agents
 ln -s ~/Dropbox/econ-context context                      # baseline econ theory, shared across projects
 ln -s ~/Dropbox/Projects/PROJECT_NAME/asset asset        # project-specific notes
+ln -s ~/Dropbox/Projects/PROJECT_NAME/docs docs          # documentation and reference notes
 ```
 
 This lets your code reference `data/` and `output/` as if they were local folders, while the actual files live on Dropbox.
@@ -78,11 +79,9 @@ project-name/
 │       │   └── 02_robustness.R
 │       └── 02_issue_name/
 │           └── 01_hetero.R
-├── R/                            # Shared pure helper functions (sourced by scripts)
-│   └── clean.R
 ├── tests/
-│   ├── testthat/                 # Unit tests for R/ helpers (`make test`)
-│   │   └── test-clean.R
+│   ├── testthat/                 # Unit tests for helpers in code/ (`make test`)
+│   │   └── test-01_example-functions.R
 │   └── fixtures/                 # Golden reference datasets (oracles; do not edit to pass)
 ├── .github/workflows/            # GitHub Actions
 ├── AGENTS.md                     # Repo-level Codex workflow instructions
@@ -92,6 +91,7 @@ project-name/
 ├── .here                         # Project root marker
 ├── context -> (symlink)          # Baseline econ theory/background (gitignored)
 ├── asset   -> (symlink)          # Project-specific notes (gitignored)
+├── docs    -> (symlink)          # Documentation and reference notes (gitignored)
 ├── .gitignore
 └── README.md
 ```
@@ -315,3 +315,34 @@ All table results are in `output/NN_description/tables/` and all figure results 
 | Table 1 | `code/analysis/01_example/lorem.R` | `output/01_example/tables/example_output.csv` | |
 
 ## References
+
+# AI-assisted workflow (Claude Code skills and agents)
+
+This template ships with a Claude Code setup for empirical economics. Repository rules live in `CLAUDE.md` (mirrored in `AGENTS.md` for Codex) and `.claude/rules/`. Skills live in `.claude/skills/` (index: `.claude/skills/README.md`), most of them vendored from [awesome-econ-ai-stuff](https://github.com/meleantonio/awesome-econ-ai-stuff), and subagents live in `.claude/agents/`. `.claude/` is in `.gitignore`, so a downloaded copy of the template does not track later changes to it.
+
+A typical project runs through these stages:
+
+1. **Starting a project**
+   - Clone the template and create the symlinks `data/`, `output/`, `docs/`, `context/`, and `asset/` (see [Setting up symlinks](#setting-up-symlinks)).
+   - In `asset/`, write a `README.md` index, the research question, data notes, and `paper-style.md` (manuscript font, font size, and text width from Overleaf).
+   - Refine the question: "Use `research-ideation` building on my notes in `asset/`," then "`lit-review-assistant` on X."
+
+2. **Building data**
+   - "New build task `02_clean_census` reading `data/raw/census/`." The `new-task` skill creates the script with its header, `task.mk`, Make registration, and output folders.
+   - For reusable functions: "add a `00-functions.R` with a tested helper for Y." Tests go in `tests/testthat/`; run `make test` inside `nix-shell`.
+
+3. **Analysis**
+   - "Run a DiD of Y on Z with state and year fixed effects in `03_main_reg`." The `r-econometrics` skill checks `asset/` for design choices before asking, then writes `fixest` models and `etable()` `.tex` tables with matching `.md` tables.
+   - Figures follow `.claude/rules/figures.md`: PDF via `cairo_pdf`, in the manuscript font and size, saved at the width used in LaTeX.
+
+4. **Independent checks**
+   - "Have `referee` review the identification in `03_main_reg`." It critiques the design against `asset/` and `context/` and edits nothing.
+   - "Run `replication-auditor` on my changes." It checks Make registration, paths, where outputs are written, and `.tex`/`.md` table pairs.
+
+5. **Writing and presenting**
+   - `latex-econ-model` for the model section, `latex-tables` to polish tables, `academic-paper-writer` for drafts, and `beamer-presentation` for slides.
+
+6. **Wrapping up**
+   - "The paper style is final; consolidate the figure helpers." This creates `code/analysis/<task>/00-figures.R` and `code/paper_style.R` from the reference code in `.claude/rules/figures.md`.
+   - `/techdebt` or `/code-simplifier` for a cleanup pass.
+   - `/commit-push-pr` when you want to commit; it runs only when you type it.

@@ -2,8 +2,10 @@
 # Initial date:
 # Modified date:
 # Maintainer: Hyoungchul Kim
-# Task: Shared helper functions (placeholder examples)
-# Description: Pure, reusable functions sourced by build/analysis scripts.
+# Task: Helper functions for task 01_example (placeholder examples)
+# Issue: #01
+# Description: Pure, reusable functions sourced by scripts in this task (and by
+#   other tasks that list this file as a Make dependency).
 #   Helpers take all inputs as arguments, return new objects, and never
 #   modify global options, the working directory, or their inputs.
 # Input: none (functions only)

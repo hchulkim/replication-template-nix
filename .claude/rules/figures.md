@@ -82,13 +82,15 @@ ggsave(here("output", "<task>", "figures", "<name>.pdf"), p,
 ## When the project is done (consolidation)
 
 When the user says the manuscript style is final, replace the per-script values with
-shared code: create `R/figures.R` and `code/paper_style.R` from the reference
+shared code: create `code/analysis/<task>/00-figures.R` (in the first task that makes
+figures; other tasks source it and list it as a Make dependency) and
+`code/paper_style.R` from the reference
 implementation below, switch figure scripts to `theme_paper(paper_style)` and
 `save_figure_pdf()`, make figure Make targets depend on both files, add unit tests in
 `tests/testthat/test-figures.R`, and rerun the figure targets. This reference was
 tested on 2026-12-20 (nix-shell, R with ggplot2; Latin Modern embedded at 6.5in).
 
-### Reference: `R/figures.R`
+### Reference: `code/analysis/<task>/00-figures.R`
 
 ```r
 # -----------------------------------------------------------------------------
@@ -208,7 +210,7 @@ save_figure_pdf <- function(plot, path, style, width_frac = 1, aspect = 0.618,
 # Maintainer: Hyoungchul Kim
 # Task: Project manuscript style for figures
 # Description: One place for the manuscript font, font size, and text width used
-#   by every figure (via R/figures.R). Update these values whenever the Overleaf
+#   by every figure (via 00-figures.R). Update these values whenever the Overleaf
 #   document changes its class options, font package, or geometry, then rerun
 #   figure targets (they depend on this file in Make).
 #
@@ -224,7 +226,7 @@ save_figure_pdf <- function(plot, path, style, width_frac = 1, aspect = 0.618,
 #       libertine / libertinus          -> "Linux Libertine O" / "Libertinus Serif"
 #       fontspec \setmainfont{X}        -> "X"
 #     Check the family is visible with: fc-list : family | grep -i "<name>"
-# Input: R/figures.R (new_paper_style)
+# Input: code/analysis/<task>/00-figures.R (new_paper_style)
 # Output: paper_style (list) in the calling environment
 # -----------------------------------------------------------------------------
 

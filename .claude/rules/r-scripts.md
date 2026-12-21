@@ -39,7 +39,7 @@ accurate; update the modified date only when repository convention requires it.
   `<-`, `snake_case`, `TRUE`/`FALSE`, spaces around operators and after commas, and
   roughly 100-character lines when clarity permits.
 - Prefer named vectors/lists or small functions over copied specifications.
-- Put reusable helpers in `R/` as pure, modular functions: pass inputs as arguments, return
+- Put reusable helpers in the task's `00-functions.R` (under `code/`) as pure, modular functions: pass inputs as arguments, return
   results, and do not modify global options (`options()`), the working directory
   (`setwd()`), or other global state.
 - Default to a functional style: use `lapply()`/`Map()` (or vectorized operations)

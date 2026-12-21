@@ -20,7 +20,9 @@ Check, citing `file:line` for each finding:
    `context/` or `asset/` (they are not part of the replication package).
 4. Cross-task reads come only from `data/build/<task>/` and are Make dependencies.
 5. Each regression `.tex` table has a matching `.md` built from the same object; both
-   are targets. Figures are PDF and use the shared figure helper in `R/`.
+   are targets. Figures are PDF (`cairo_pdf`) matched to the manuscript style per
+   `.claude/rules/figures.md`. Helpers live in a task's `00-functions.R` under `code/`, and
+   tasks that source another task's helper file list it as a Make dependency.
 6. Randomness has a seed set right before use; joins check key uniqueness.
 7. Stale names after renames (`rg` for old task names, step numbers, filenames).
 
