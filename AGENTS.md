@@ -1,5 +1,17 @@
 # Project Instructions
 
+## Codex discovery
+
+- Project-specific workflows are documented in `.claude/skills/`; use the relevant
+  `SKILL.md` as the workflow guide when a task matches its topic. The shared skill
+  files are intentionally kept in one place so Claude Code and Codex use the same
+  instructions.
+- `.claude/rules/` contains supplemental R, Python, and figure guidance. Consult the
+  relevant rule when working in those areas; this `AGENTS.md` remains authoritative
+  for repository-wide conventions and research-integrity safeguards.
+- `.claude/agents/` documents the optional `replication-auditor` and `referee` review
+  roles. Use their instructions for a suitable independent review when supported.
+
 ## Scope and priorities
 
 This is a multi-author academic research repository. Work must remain reproducible,
