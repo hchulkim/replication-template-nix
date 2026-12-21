@@ -173,6 +173,12 @@ script or notebook, likewise read `.claude/rules/python-scripts.md`.
   clustering level, standard-error method, or significance convention unless the
   user explicitly requested that exact change. State how such a change can affect
   results.
+- Save every figure as a PDF whose text matches the current Overleaf manuscript (font
+  family, size, and `\textwidth`), using `cairo_pdf`. The manuscript settings are
+  recorded in `asset/paper-style.md`; read `.claude/rules/figures.md` before writing
+  figure code. Do not create shared figure-helper code until the user says the
+  manuscript style is final; that rule file holds the reference implementation to use
+  then. No PNG or other raster figures unless the user asks.
 - For each required `.tex` table, write a matching `.md` table from the same finalized
   model list or data object, with consistent values, labels, order, rounding, caption,
   and notes. Register both as Make targets.

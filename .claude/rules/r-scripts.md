@@ -109,6 +109,10 @@ and existing project conventions. Do not restyle existing tables incidentally.
 - Use `ggplot2`, clear labels and units, and explicit output dimensions/resolution.
   Use a minimal statistical theme and `theme_void()` for maps only when axes have no
   substantive meaning.
+- Figures are PDFs (`cairo_pdf`) whose text matches the current manuscript font, size,
+  and text width. Follow `.claude/rules/figures.md`: settings come from
+  `asset/paper-style.md`, are defined once per script for now, and move into shared
+  helper code only when the user says the manuscript style is final.
 - Use `sf` for vector data and `terra` for rasters. Check or transform coordinate
   reference systems before joins, distances, areas, or extraction, and validate
   geometries when invalid features could affect results.

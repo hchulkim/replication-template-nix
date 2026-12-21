@@ -251,6 +251,12 @@ and existing project conventions. Do not restyle existing tables incidentally.
 - Use `ggplot2`, clear labels and units, and explicit output dimensions/resolution.
   Use a minimal statistical theme and `theme_void()` for maps only when axes have no
   substantive meaning.
+- Save every figure as a PDF whose text matches the current Overleaf manuscript (font
+  family, size, and `\textwidth`), using `cairo_pdf`. The manuscript settings are
+  recorded in `asset/paper-style.md`; read `.claude/rules/figures.md` before writing
+  figure code. Do not create shared figure-helper code until the user says the
+  manuscript style is final; that rule file holds the reference implementation to use
+  then. No PNG or other raster figures unless the user asks.
 - Use `sf` for vector data and `terra` for rasters. Check or transform coordinate
   reference systems before joins, distances, areas, or extraction, and validate
   geometries when invalid features could affect results.

@@ -23,3 +23,5 @@ scripts follow the same task layout, header, and Make-registration rules as R sc
   unexpected errors raise.
 - **Numerical tolerance**: Never assert direct float equality (`==`). Use
   `pytest.approx()` or `np.isclose()`.
+- **Figures**: Save figures as PDF matching the manuscript text; follow
+  `.claude/rules/figures.md` (settings recorded in `asset/paper-style.md`).
