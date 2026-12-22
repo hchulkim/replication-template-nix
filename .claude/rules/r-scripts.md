@@ -21,11 +21,9 @@ accurate; update the modified date only when repository convention requires it.
 
 - Use short, labeled logical sections and comments for purpose, assumptions, and
   non-obvious choices. Do not narrate obvious syntax.
-- Separate logical groups of statements with blank lines so the flow is easy to read
-  and review; avoid spacing every statement apart mechanically.
-- Leave clear vertical space between code blocks, sections, and modules (for example,
-  a blank line before each section header and between function definitions) so
-  each unit is easy to scan.
+- Use blank lines between logical groups of statements, before each section header,
+  and between function definitions so each unit is easy to scan; avoid spacing every
+  statement apart mechanically.
 - Add a brief adjacent comment explaining each data input.
 - Keep console output limited to useful progress and validation messages.
 
@@ -42,12 +40,12 @@ accurate; update the modified date only when repository convention requires it.
 - Put reusable helpers in the task's `00-functions.R` (under `code/`) as pure, modular functions: pass inputs as arguments, return
   results, and do not modify global options (`options()`), the working directory
   (`setwd()`), or other global state.
-- Default to a functional style: use `lapply()`/`Map()` (or vectorized operations)
-  for repeated work. Use a `for` loop only when iterations depend on each other or
-  the loop is clearly simpler.
-- Bind tables with `data.table::rbindlist()` (lists of tables) or `rbind()` (a few
-  named objects); do not use `do.call(rbind, ...)`. Likewise prefer direct functions
-  such as `Reduce()` or `merge()` over `do.call()` wrappers when one exists.
+- For repeated work, prefer vectorized operations or `data.table` grouped operations
+  (`by =`), then `lapply()`/`vapply()`. Do not use `Map()`. Use a `for` loop only when
+  iterations depend on each other or the loop is clearly simpler.
+- Do not use `do.call()`. Bind tables with `data.table::rbindlist()` (lists of tables)
+  or `rbind()` (a few named objects), and call functions such as `Reduce()` or
+  `merge()` directly.
 
 ### Data manipulation
 

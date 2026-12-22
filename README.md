@@ -67,10 +67,12 @@ This lets your code reference `data/` and `output/` as if they were local folder
 ```
 project-name/
 ├── code/
+│   ├── pipeline.mk               # Includes every task's task.mk
 │   ├── build/                    # Data cleaning and construction
 │   │   ├── 01_issue_name/        # Numbered by GitHub issue
 │   │   │   ├── 01_clean_raw.R
-│   │   │   └── 02_merge.R
+│   │   │   ├── 02_merge.R
+│   │   │   └── task.mk           # Make rules for this task
 │   │   └── 02_issue_name/
 │   │       └── 01_construct.R
 │   └── analysis/                 # Estimation and analysis
@@ -304,7 +306,7 @@ If preferred, users can run the R scripts manually in sequence by navigating to 
 
 ### Details
 
-- `Makefile`: will run the entire pipeline to ensure reproducibility. All the dependencies between the code scripts are written in the file.
+- `Makefile`: will run the entire pipeline to ensure reproducibility. It includes `code/pipeline.mk`, which includes each task's `task.mk`; the dependencies between the code scripts are written in those task files.
 
 ## List of tables, figures and programs
 
@@ -346,3 +348,127 @@ A typical project runs through these stages:
    - "The paper style is final; consolidate the figure helpers." This creates `code/analysis/<task>/00-figures.R` and `code/paper_style.R` from the reference code in `.claude/rules/figures.md`.
    - `/techdebt` or `/code-simplifier` for a cleanup pass.
    - `/commit-push-pr` when you want to commit; it runs only when you type it.
+
+# Analysis workflow in detail
+
+This section describes how a project built on this template moves from raw data to the tables and figures in the paper, and how each piece of the framework fits in. The example task `01_example` in the repository is a minimal, working instance of every step below.
+
+## The core idea
+
+Every result is produced by a script, every script is registered in Make with its exact inputs and outputs, and every command runs inside the same Nix environment. Anyone with the code, the data, and Nix can then rebuild the full set of results with one command, and Make reruns only what is out of date.
+
+Code and data are kept apart:
+
+- **GitHub** holds `code/`, `tests/`, the Make files, and the environment definition.
+- **Dropbox** (linked into the project as `data/` and `output/`) holds raw data, intermediate data, tables, and figures.
+- **`context/` and `asset/`** hold reading material (economic background and project notes). Scripts never read from or write to them.
+
+## 1. Set up the environment once
+
+1. Clone the repository and create the symlinks described in [Setting up symlinks](#setting-up-symlinks).
+2. Build the environment from `generate_env.R` (rix) with `nix-build`, then enter it with `nix-shell`.
+3. Run every R, Python, or Julia command from inside that environment, for example:
+
+   ```bash
+   nix-shell --run "make"
+   nix-shell --run "Rscript code/analysis/01_task/01_script.R"
+   ```
+
+   This keeps package versions identical across coauthors and machines. To add a package, change the environment definition and rebuild it, rather than installing packages locally.
+
+4. Put source data in `data/raw/`. Treat it as read-only: no script writes there.
+
+## 2. One task per question or issue
+
+Work is organized into tasks. A task is one coherent step (cleaning a census extract, the main regression, a robustness check) and usually matches a GitHub issue. Its name, such as `02_clean_census`, is used in every tree:
+
+| Location | Contents |
+|---|---|
+| `code/build/<task>/` or `code/analysis/<task>/` | Numbered scripts (`01_clean_raw.R`, `02_merge.R`, ...), optional `00-functions.R` (and `00-config.R` for build tasks), and `task.mk` |
+| `data/build/<task>/` | Cleaned or intermediate data written by a build task |
+| `output/<task>/tables/`, `output/<task>/figures/` | Results written by an analysis task |
+| `tests/testthat/` | Unit tests for the task's helper functions |
+
+Build tasks turn raw data into analysis-ready data. Analysis tasks read only from `data/build/` and write tables and figures. A script writes only to its own task's folders. When one task needs another task's results, it reads them from that task's `data/build/<task>/` folder and lists the file as a Make dependency.
+
+## 3. Writing a script
+
+Each script starts with a header that states its title, maintainer, dates, description and unit of analysis, inputs, and outputs. Inside the script:
+
+- Load packages once at the top with `pacman::p_load(...)`.
+- Build every path with `here()` (the `.here` file marks the project root); never use `setwd()` or an absolute path.
+- Prefer `data.table` (`fread()`/`fwrite()`), vectorized or grouped (`by =`) operations, and explicit join keys with uniqueness checks.
+- Set a seed right before any randomized step.
+- Assert the invariants that protect the result (expected keys, sample sizes, no row multiplication).
+
+The detailed conventions are in `.claude/rules/r-scripts.md` and `.claude/rules/python-scripts.md`.
+
+Reusable logic goes in the task's `00-functions.R` as pure functions: they take all inputs as arguments, return new objects, and do not change global state. Each helper gets a unit test in `tests/testthat/`, and small golden datasets in `tests/fixtures/` serve as reference answers. Run the tests with:
+
+```bash
+nix-shell --run "make test"
+```
+
+A failing test means the code is wrong, not the fixture: fix the implementation rather than editing the expected values.
+
+## 4. Registering the task in Make
+
+Each task has a `task.mk` that lists every output file, the script that makes it, and every input it reads. For example, `code/analysis/01_example/task.mk`:
+
+```make
+$(outputdir)01_example/tables/example_output.csv: $(analysdir)01_example/lorem.R $(datadir)build/01_example/iris_clean.csv
+	@mkdir -p $(@D)
+	Rscript $<
+```
+
+The pieces connect as follows:
+
+1. `code/pipeline.mk` includes every task's `task.mk`, in pipeline order.
+2. The root `Makefile` defines the directory variables, includes `code/pipeline.mk`, and lists the final outputs under `all`.
+3. Because the analysis rule depends on `data/build/01_example/iris_clean.csv`, Make runs the build task first, and reruns the analysis whenever the build output, the script, or a helper it depends on changes.
+
+When you add a task, add its `task.mk`, include it from `code/pipeline.mk`, and add its final outputs to `all`. Keep the script's number, its header's inputs and outputs, and its Make rule in agreement.
+
+Useful commands (run inside `nix-shell`):
+
+| Command | What it does |
+|---|---|
+| `make` | Builds everything that is out of date |
+| `make -n` | Shows what would run, without running it |
+| `make <file>` | Builds one output and whatever it depends on |
+| `make test` | Runs the unit tests in `tests/testthat/` |
+| `make clean` | Deletes all tables and figures under `output/` |
+
+## 5. Producing tables and figures
+
+- **Regressions** use `fixest`, with the outcome, treatment, controls, fixed effects, weights, clustering, and sample visible next to the model. Labels come from `setFixest_dict()`.
+- **Regression tables** are written with `etable(..., tex = TRUE, style.tex = style.tex("aer"))`. Every `.tex` table has a matching `.md` table built from the same models, so the numbers can be read and reviewed in plain text. Both files are Make targets.
+- **Other tables** use `kableExtra::kbl()` and `save_kable()`.
+- **Figures** are PDFs saved with `cairo_pdf` in the manuscript's font, font size, and text width, so the text in a figure matches the paper. The current manuscript settings are recorded in `asset/paper-style.md`; `.claude/rules/figures.md` explains how to read them from Overleaf. Each figure script defines these values once at the top. When the paper style is final, they move into shared helpers (`00-figures.R` and `code/paper_style.R`).
+
+Changing an estimand, sample, variable definition, fixed effect, weight, clustering level, or standard-error method is a research decision: make it on purpose, add it as a new, clearly named specification, and keep the existing one.
+
+## 6. Checking the work
+
+Before relying on a result:
+
+1. Run the narrowest affected target (`make <file>`) and confirm the expected outputs exist and are non-empty.
+2. Run the full pipeline (`make`) when task order, registration, or shared upstream data changed.
+3. Run `make test` if helpers changed.
+4. Review the diff for unintended edits.
+5. Optionally, ask the `replication-auditor` agent to check Make registration, paths, and output locations, and the `referee` agent to critique identification and interpretation (see the next section).
+
+## 7. Collaborating with git
+
+- Each task usually corresponds to a GitHub issue; reference the issue in commits.
+- Commit code, Make files, and tests. Data and outputs stay on Dropbox and are never committed.
+- Commit only after the checks above pass, with a message that says why the change was made.
+
+## 8. Preparing the replication package
+
+At the end of the project:
+
+1. Finalize the figure style and consolidate the figure helpers.
+2. Run `nix-shell --run "make clean && make"` from a fresh clone with the published data to confirm everything rebuilds.
+3. Fill in the [Example README template](#example-readme-template) above: data availability, computational requirements, run time, and the table and figure list mapping each result to its program and output file.
+4. Optionally, use the `Dockerfile` for a containerized replication.

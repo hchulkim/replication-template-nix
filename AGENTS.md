@@ -165,9 +165,9 @@ accurate; update the modified date only when repository convention requires it.
   (`setwd()`), or other global state.
 - Do not use `do.call()`. For row binding, prefer direct `rbind()` calls for a few
   objects or `data.table::rbindlist()` for a list of objects.
-- Prefer vectorized operations or functional patterns such as `lapply()` for repeated
-  work when they make the intent clearer. A straightforward loop is appropriate when
-  it is easier to follow; avoid convoluted replacements merely to eliminate loops.
+- For repeated work, prefer vectorized operations or `data.table` grouped operations
+  (`by =`), then `lapply()`/`vapply()`. Do not use `Map()`. Use a `for` loop only when
+  iterations depend on each other or the loop is clearly simpler.
 
 ### Data manipulation
 

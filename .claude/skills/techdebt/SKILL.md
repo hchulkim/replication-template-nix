@@ -77,7 +77,8 @@ Identify and fix technical debt in the codebase.
 
 3. **Fix Issues**
    - Start with high-severity, easy fixes
-   - Create atomic commits for each fix
+   - Keep each fix a separate, focused change
+   - Before any commit, show the diff and ask the user; commit only after they approve
    - Run tests after each change
 
 4. **Verify**

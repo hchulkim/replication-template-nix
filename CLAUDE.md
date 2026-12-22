@@ -51,7 +51,7 @@ For projects under `/home/himakun/`, `/home/hchulkim/`, `/Users/hchulkim/`, or
 
 - Run R, Python, and Julia commands—including tests, formatters, package checks, and
   one-line commands—through the repository's Nix environment. Example:
-  `nix-shell --run "Rscript code/analysis/1-task/01-script.R"`.
+  `nix-shell --run "Rscript code/analysis/01_task/01_script.R"`.
 - Do not bypass Nix if it fails or its entry point is unclear; report the command and
   error.
 - Ask before installing software or language packages, or changing Nix files,

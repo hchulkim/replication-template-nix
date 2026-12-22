@@ -14,9 +14,8 @@ outputdir = output/
 ## Headline build
 all: $(outputdir)01_example/tables/example_output.csv
 
-## Example: build step -> analysis step
-$(outputdir)01_example/tables/example_output.csv: $(analysdir)01_example/lorem.R
-	Rscript $(analysdir)01_example/lorem.R
+## Task rules (each task's task.mk, included via code/pipeline.mk)
+include $(codedir)pipeline.mk
 
 ## Unit tests for helper functions in code/
 test:
